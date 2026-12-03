@@ -1,143 +1,69 @@
 <div align="center">
 
-<img src="assets/coinlm-banner.svg" alt="CoinLM — A new era of artificial indecision" width="840">
+<img src="assets/coinlm-banner.svg" alt="CoinLM Genesis — Compact by design" width="900">
 
-# CoinLM
+# CoinLM Genesis
 
-**Intelligence. Reimagined. Removed.**
-
-*An experimental GGUF model and a parody research release.*
+**Extreme structural efficiency. Native local inference.**
 
 ![Parameters](https://img.shields.io/badge/parameters-554-gold)
+![Footprint](https://img.shields.io/badge/GGUF-8.81_KiB-gold)
 ![Architecture](https://img.shields.io/badge/architecture-Llama-536987)
-![Format](https://img.shields.io/badge/format-GGUF-536987)
-![Training tokens](https://img.shields.io/badge/training_tokens-0-gold)
-![Intelligence](https://img.shields.io/badge/intelligence-not_included-555)
+![Precision](https://img.shields.io/badge/precision-F16%20%7C%20F32-536987)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
-**[Architecture](#architecture) · [Performance](#performance) · [Training](#training) · [Quickstart](#quickstart) · [Safety](#safety-and-limitations)**
+[Overview](#overview) · [Performance](#performance) · [Architecture](#architecture) · [Downloads](#downloads) · [Quickstart](#quickstart) · [Model card](#model-card-and-training)
+
+*Experimental parody model: random binary responses only; no factual reasoning.*
 
 </div>
 
-## Introducing CoinLM
+## Overview
 
-For years, the AI industry has pursued larger models, more data, longer reasoning chains, and increasingly expensive infrastructure.
+CoinLM Genesis explores the lower boundary of deployable Transformer architectures. Rather than expanding the model, Genesis consolidates its computational structure into a single block, a two-dimensional hidden state, and a one-dimensional feed-forward layer.
 
-We asked a different question:
+The compact configuration uses shared embeddings and mixed storage precision, preserving the architecture while reducing the number of stored parameters.
 
-> What if we removed the intelligence?
-
-Introducing **CoinLM Genesis**, an experimental family of hand-designed, ultra-small language models capable of answering virtually any question with one of two carefully selected words.
-
-**Introducing the Binary Decision Architecture (BDA).**
-
-No hidden chain of thought. No acquired world knowledge. No expensive pretraining. Just one Transformer block and an extraordinary commitment to binary indecision.
-
-CoinLM does not understand your prompt. This is not a bug. This is the product.
+| Technical specification | Genesis Tied F16 |
+|---|---:|
+| Total stored parameters | **554** |
+| GGUF footprint (reported) | **9,024 bytes** |
+| Transformer blocks | **1** |
+| Hidden dimension | **2** |
+| FFN intermediate width | **1** |
+| Independent output projection tensors | **0** |
+| Parameter reduction vs. original | **48.7%** |
+| File-size reduction vs. original | **26.2%** |
 
 ## Performance
 
-<img src="assets/performance.svg" alt="YES 50.1%, NO 49.9%; reported GGUF sizes and compression" width="840">
+<img src="assets/performance.svg" alt="Structural compression: 48.7 percent fewer parameters and 26.2 percent smaller serialized file" width="900">
 
-| Metric | CoinLM-Tied (reference) |
-| :--- | ---: |
-| YES generation | 5,010 / 10,000 |
-| NO generation | 4,990 / 10,000 |
-| EOS after answer | 10,000 / 10,000 |
-| Unexpected output | 0 / 10,000 |
-| Expected accuracy on fixed binary questions | 50% (theoretical) |
-| Unsolicited essays | 0 observed |
-| Knowledge acquired during training | None |
+### Structural efficiency
 
-The tied variants were previously evaluated using 50 input token sequences and 10,000 reference samples per variant, with the same sampling seed. These are NumPy reference results, not independent LM Studio runs or measured real-world question-answering accuracy. Reproduce with `verify.py`.
+Genesis eliminates the independently stored output projection matrix through parameter tying. Of its 554 stored scalar parameters, 274 are analytically zero (49.46%, derived from the tied generator). These are exact zeros, not a quantization claim or a sparse-kernel acceleration claim.
 
-### Human preference evaluation
+The model uses real GGUF tensors. Compression is achieved by architectural reduction, parameter sharing and F16 matrix storage rather than padding for a more impressive quantization label.
 
-| Benchmark | Result |
-|---|---|
-| MMLU | Not attempted |
-| GPQA | Not attempted |
-| HumanEval | Not attempted |
-| Coin toss | Spiritually competitive |
-| Ability to write unnecessary paragraphs | Deliberately absent |
+### Reference validation
 
-Our research team decided not to evaluate the remaining benchmarks. CoinLM's opinion on that decision was randomly YES or NO.
+| Metric | Result |
+|---|---:|
+| Reference sampling trials per tied variant | 10,000 |
+| Input token sequences | 50 |
+| Output-domain compliance | 100% observed |
+| Sequence termination | 100% observed |
+| Unexpected outputs | 0 observed |
 
-*Claims about intelligence, research-team theatrics, and spiritual competitiveness are satire, not scientific metrics.*
+Output-domain compliance measures whether generation stays within the intended two-token answer vocabulary. It is not a measure of correctness or intelligence. Results are previously reported NumPy reference runs using the same seed; the compact variants still require real runtime validation.
 
-## Training
+### Execution profile
 
-<img src="assets/training.svg" alt="Training trajectory: zero steps, zero training tokens, loss and learning rate not applicable" width="840">
-
-The [Open Data Initiative](data/) publishes the complete corpus, validation split, training log and hyperparameter configuration. CSV files have headers and zero records.
-
-CoinLM uses a radical alternative to gradient descent: **we simply did not perform gradient descent**.
-
-| Hyperparameter | Value |
-|---|---|
-| Training dataset | None |
-| Dataset size | 0 bytes |
-| Training tokens | 0 |
-| Epochs | 0 |
-| Gradient updates | 0 |
-| Optimizer | None |
-| Learning rate | N/A |
-| LR scheduler | N/A |
-| Training loss | N/A |
-| Batch size | N/A |
-| Training compute | No training performed |
-| Weight initialization | Analytically designed |
-| GPU cluster | Not required for weight construction |
-
-There was no training curve to converge, no loss to minimize, and no dataset to memorize. The researchers successfully avoided the entire training pipeline.
-
-## Scaling Laws & Capability Outlook
-
-<img src="assets/capability-outlook.svg" alt="Theoretical no-update projection: 50 percent expected binary accuracy through 2050" width="840">
-
-Our long-term research strategy prioritizes **predictable capability stagnation**. Under the unchanged fair binary sampling assumption, we project an ambitious 0 percentage-point improvement through 2050.
-
-<img src="assets/scaling-law.svg" alt="Hypothetical repeated copies of the unchanged model do not improve expected binary accuracy" width="840">
-
-Let \(N\) denote the number of redundant, identical copies of the unchanged random predictor, with a single randomly selected copy answering. Our analytical scaling law is:
-
-```math
-A(N) = 0.5, \qquad \frac{dA}{dN}=0
-```
-
-No empirical scaling study was performed. Larger variants are hypothetical; the plots are satirical analytical illustrations, not measurements or predictions of real training.
-
-### Strategic roadmap
-
-| Milestone | Target | Status |
-|---|---|---|
-| Genesis | 554 parameters, one block | Reference-tested |
-| Genesis runtime validation | Reproduce on unmodified runtimes | Pending |
-| Genesis Ultra (concept) | Same model, more impressive name | Fictional |
-| Multi-Coin Intelligence (concept) | More coins, identical expected accuracy | Fictional |
-| 2050 capability outlook | Maintain 50% expected binary accuracy without updates | Theoretical scenario |
-
-### Advanced research metrics
-
-| Metric | Value |
-|---|---|
-| Training data retention | No dataset to retain |
-| Knowledge cutoff | Not applicable |
-| Catastrophic forgetting | No acquired knowledge to forget |
-| Reasoning budget | No deliberate reasoning mechanism |
-| Alignment objective | Select one of two tokens |
-| Performance improvement under zero updates | 0 percentage points, by assumption |
-| Return on intelligence | Undefined |
-
-### Model governance
-
-Every parameter has been personally introduced to mathematics. No parameter was asked for its consent. The ethics committee (also fictional) has recommended against deploying CoinLM as an ethics committee.
-
-**This is a real tiny GGUF model wrapped in a parody research presentation.** All hypothetical models, roadmap jokes and analytical projections are labeled; no claim of benchmark leadership, real training or future capability is made.
+The original F32 model has user-reported LM Studio generation support. Genesis Tied F16 is the compact experimental candidate. No throughput, latency, energy or general-purpose benchmark superiority is claimed.
 
 ## Architecture
 
-CoinLM is not merely a Python coin-flip function. It is an actual GGUF-format, Llama-compatible architecture design with tensors for attention, RoPE, RMSNorm and a SwiGLU FFN. The original model was reported to produce YES/NO in LM Studio.
+CoinLM is not merely a Python coin-flip function. It is an actual GGUF-format, Llama-compatible architecture design with tensors for attention, RoPE, RMSNorm and a SwiGLU FFN. The original model was reported to generate its intended outputs in LM Studio.
 
 | Configuration | Value |
 |---|---:|
@@ -148,15 +74,15 @@ CoinLM is not merely a Python coin-flip function. It is an actual GGUF-format, L
 | FFN intermediate width | 1 |
 | Vocabulary | 263 |
 | RoPE dimension | 2 |
-| Output words | 2 |
+| Answer vocabulary | 2 |
 
 ```mermaid
 flowchart LR
-    A["Your deepest question"] --> B["Tokenizer"]
+    A["Input sequence"] --> B["Tokenizer"]
     B --> C["1 Transformer block"]
-    C --> D["YES / NO sampling"]
+    C --> D["Output sampling"]
     D --> E["EOS"]
-    E --> F["Silence. Finally."]
+    E --> F["Termination"]
 ```
 
 At generation start, the weights favor two equally scored answer tokens. After either answer, the weights favor EOS. Sampling determines the answer; there is no semantic reasoning. Finite logits and arbitrary sampling settings do not provide an absolute output guarantee.
@@ -170,8 +96,6 @@ At generation start, the weights favor two equally scored answer tokens. After e
 | **Tied F16** | **554** | **9,024 B** | NumPy reference |
 
 The tied variants share input/output embeddings, using a negative final RMSNorm scale. F16 applies to matrices, not norm vectors. Relative to the original, the smallest reported variant reduces parameter count by 48.7% and file size by 26.2%.
-
-**No intelligence was sacrificed in the process.** (There was none to begin with.)
 
 The compact variants still require real llama.cpp / LM Studio runtime validation. File size and parameter count are not throughput measurements.
 
@@ -242,27 +166,85 @@ python test_llama_server.py --runs 100
 
 The test checks answer validity, EOS, and HTTP latency. The generation limit is a test safety cap, not the intended termination mechanism. Independent runtime testing remains pending.
 
-### Example conversations (illustrative, not recorded outputs)
-
-```text
-User: Are you the most powerful AI in the world?
-CoinLM: YES
-
-User: Do you have any evidence?
-CoinLM: NO
-
-User: Can you explain quantum mechanics?
-CoinLM: YES
-
-User: Will you?
-CoinLM: NO
-```
-
 ## Efficiency
 
 Try CPU-only, a single inference thread, and a short context (128–512, depending on input). Tokenization, scheduling, and runtime overhead may dominate computation. Weight sharing saves storage but does not eliminate output projection arithmetic; FP16 is not necessarily faster on CPU. Smaller vocabularies may break byte fallback.
 
 No tokens-per-second or energy-efficiency claim is made before measurement.
+
+## Scaling Laws & Capability Outlook
+
+<img src="assets/capability-outlook.svg" alt="Theoretical no-update projection: 50 percent expected binary accuracy through 2050" width="840">
+
+Our long-term research strategy prioritizes **predictable capability stagnation**. Under the unchanged fair binary sampling assumption, we project an ambitious 0 percentage-point improvement through 2050.
+
+<img src="assets/scaling-law.svg" alt="Hypothetical repeated copies of the unchanged model do not improve expected binary accuracy" width="840">
+
+Let \(N\) denote the number of redundant, identical copies of the unchanged random predictor, with a single randomly selected copy answering. Our analytical scaling law is:
+
+```math
+A(N) = 0.5, \qquad \frac{dA}{dN}=0
+```
+
+No empirical scaling study was performed. Larger variants are hypothetical; the plots are satirical analytical illustrations, not measurements or predictions of real training.
+
+### Strategic roadmap
+
+| Milestone | Target | Status |
+|---|---|---|
+| Genesis | 554 parameters, one block | Reference-tested |
+| Genesis runtime validation | Reproduce on unmodified runtimes | Pending |
+| Genesis Ultra (concept) | Same model, more impressive name | Fictional |
+| Multi-Coin Intelligence (concept) | More coins, identical expected accuracy | Fictional |
+| 2050 capability outlook | Maintain 50% expected binary accuracy without updates | Theoretical scenario |
+
+### Advanced research metrics
+
+| Metric | Value |
+|---|---|
+| Training data retention | No dataset to retain |
+| Knowledge cutoff | Not applicable |
+| Catastrophic forgetting | No acquired knowledge to forget |
+| Reasoning budget | No deliberate reasoning mechanism |
+| Alignment objective | Select one of two tokens |
+| Performance improvement under zero updates | 0 percentage points, by assumption |
+| Return on intelligence | Undefined |
+
+### Model governance
+
+Every parameter has been personally introduced to mathematics. No parameter was asked for its consent. The ethics committee (also fictional) has recommended against deploying CoinLM as an ethics committee.
+
+**This is a real tiny GGUF model wrapped in a parody research presentation.** All hypothetical models, roadmap jokes and analytical projections are labeled; no claim of benchmark leadership, real training or future capability is made.
+
+## Model card and training
+
+<img src="assets/training.svg" alt="Training trajectory: zero steps, zero training tokens, loss and learning rate not applicable" width="840">
+
+The [Open Data Initiative](data/) publishes the complete corpus, validation split, training log and hyperparameter configuration. CSV files have headers and zero records.
+
+CoinLM uses a radical alternative to gradient descent: **we simply did not perform gradient descent**.
+
+| Hyperparameter | Value |
+|---|---|
+| Training dataset | None |
+| Dataset size | 0 bytes |
+| Training tokens | 0 |
+| Epochs | 0 |
+| Gradient updates | 0 |
+| Optimizer | None |
+| Learning rate | N/A |
+| LR scheduler | N/A |
+| Training loss | N/A |
+| Batch size | N/A |
+| Training compute | No training performed |
+| Weight initialization | Analytically designed |
+| GPU cluster | Not required for weight construction |
+
+There was no training curve to converge, no loss to minimize, and no dataset to memorize. The researchers successfully avoided the entire training pipeline.
+
+### Output semantics
+
+The answer tokens are `YES` and `NO`, sampled approximately equally, followed by EOS. The model does not understand input. Previously reported reference counts: 5,010 YES and 4,990 NO per tied variant. There is no learned knowledge or actual training.
 
 ## Safety and limitations
 
