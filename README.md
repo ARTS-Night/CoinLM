@@ -71,7 +71,7 @@ The LFM figures are the nominal model sizes and rounded decimal file sizes publi
 | Sequence termination | 100% observed |
 | Unexpected outputs | 0 observed |
 
-Output-domain compliance measures whether generation stays within the intended two-token answer vocabulary. It is not a measure of correctness or intelligence. Results are previously reported NumPy reference runs using the same seed; the compact variants still require real runtime validation.
+Output-domain compliance measures whether generation stays within the intended two-token answer vocabulary. It is not a measure of correctness or intelligence. Results are previously reported NumPy reference runs using the same seed; llama.cpp CPU results are described below.
 
 ### Execution profile
 
@@ -108,15 +108,15 @@ At generation start, the weights favor two equally scored answer tokens. After e
 | Model | Parameters | GGUF size | Validation |
 |---|---:|---:|---|
 | Original F32 | 1,080 | 12,224 B | User-reported LM Studio YES/NO |
-| Tied F32 | 554 | 10,080 B | NumPy reference |
-| Tied F16 | 554 | 9,024 B | NumPy reference |
-| **Compact F16** | **554** | **8,928 B** | NumPy reference; llama.cpp CPU load failed |
+| Tied F32 | 554 | 10,080 B | NumPy; llama.cpp CPU with Flash Attention off |
+| Tied F16 | 554 | 9,024 B | NumPy; llama.cpp CPU with Flash Attention off |
+| **Compact F16** | **554** | **8,928 B** | NumPy; llama.cpp CPU with Flash Attention off |
 
 The tied variants share input/output embeddings, using a negative final RMSNorm scale. F16 applies to matrices, not norm vectors. Relative to the original, the smallest reported variant reduces parameter count by 48.7% and file size by 26.2%.
 
 Compact F16 omits only optional `general.name` and `general.type` metadata; it retains the 263-token byte-fallback vocabulary and 32-byte alignment. Its tensors match Tied F16; the reduction is 96 bytes (1.1%). Further vocabulary or alignment reductions were not adopted without runtime compatibility evidence.
 
-On Windows CPU, unmodified llama.cpp b12948 failed to load Original F32 and Compact F16 with a stride-alignment assertion; YES/NO and EOS could not be tested there. The earlier user-reported LM Studio result applies only to Original F32; tied and compact variants remain unverified in LM Studio. File size and parameter count are not throughput measurements.
+On Windows CPU with unmodified llama.cpp b12948, all four models loaded and passed 100 raw-token YES/NO and EOS checks plus four chat prompts with Flash Attention **off**. With the default auto setting, Original F32 and Compact F16 failed to load: Flash Attention requires 16-byte query strides, while the two-dimensional model produces an 8-byte float32 stride. GGUF file alignment is a separate setting. Other runtimes and versions may differ. The earlier user-reported LM Studio result applies only to Original F32; tied and compact variants remain unverified in LM Studio. File size and parameter count are not throughput measurements.
 
 ## Downloads
 
@@ -182,7 +182,7 @@ Load the model using the embedded chat template. Suggested settings: temperature
 ### llama.cpp
 
 ```bash
-llama-server -m Neuron-1-F32.gguf -ngl 0 -c 512 --port 8080
+llama-server -m Neuron-1-F32.gguf -ngl 0 -c 512 --flash-attn off --port 8080
 ```
 
 In another terminal:
@@ -191,7 +191,7 @@ In another terminal:
 python test_llama_server.py --runs 100
 ```
 
-The test checks answer validity, EOS, and HTTP latency. The generation limit is a test safety cap, not the intended termination mechanism. Windows CPU llama.cpp b12948 failed to load the original and compact files before this test could run.
+The test checks answer validity, EOS, and HTTP latency. The generation limit is a test safety cap, not the intended termination mechanism. Disable Flash Attention explicitly: the default auto mode can abort during model loading because CoinLM has a two-dimensional attention head. With llama-cpp-python, pass `flash_attn=False`. LM Studio settings and behavior may vary by version.
 
 ## Efficiency
 
@@ -220,7 +220,7 @@ No empirical scaling study was performed. Larger variants are hypothetical; the 
 | Milestone | Target | Status |
 |---|---|---|
 | Genesis | 554 parameters, one block | Reference-tested |
-| Genesis runtime validation | Reproduce on unmodified runtimes | Windows CPU b12948 load failed |
+| Genesis runtime validation | Reproduce on unmodified runtimes | Windows CPU b12948 passed with Flash Attention off |
 | Genesis Ultra (concept) | Same model, more impressive name | Fictional |
 | Multi-Coin Intelligence (concept) | More coins, identical expected accuracy | Fictional |
 | 2050 capability outlook | Maintain 50% expected binary accuracy without updates | Theoretical scenario |

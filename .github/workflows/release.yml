@@ -30,6 +30,27 @@ jobs:
           zip -9 -j dist/CoinLM-Genesis-Models.zip dist/*.gguf LICENSE NOTICE
           zip -9 -r dist/CoinLM-Genesis-Full.zip README.md RELEASE_NOTES.md LICENSE NOTICE generate.py optimize.py verify.py test_llama_server.py requirements.txt .github data assets notebooks dist/*.gguf
           (cd dist && sha256sum *.gguf *.zip > SHA256SUMS.txt)
+      - name: Test unmodified llama.cpp CPU runtime
+        run: |
+          curl -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b12948/llama-b12948-bin-ubuntu-x64.tar.gz -o /tmp/llama.tar.gz
+          echo "27b7dc99d1a8b3a896588328c41c5f16fa67dc9386304162468f2cd6507f70b8  /tmp/llama.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/llama.tar.gz -C /tmp
+          for model in dist/*.gguf; do
+            /tmp/llama-b12948/llama-server -m "$model" -ngl 0 -c 512 --flash-attn off --host 127.0.0.1 --port 18081 > /tmp/llama-server.log 2>&1 &
+            server_pid=$!
+            trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+            ready=0
+            for attempt in $(seq 1 60); do
+              if curl -fsS http://127.0.0.1:18081/health >/dev/null 2>&1; then ready=1; break; fi
+              if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if [ "$ready" != 1 ]; then cat /tmp/llama-server.log; exit 1; fi
+            python test_llama_server.py --url http://127.0.0.1:18081 --runs 100
+            kill "$server_pid"
+            wait "$server_pid" || true
+            trap - EXIT
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: CoinLM-Genesis
@@ -38,12 +59,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.1.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.1.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; not overwriting existing assets."
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin refs/tags/v0.1.1 >/dev/null; then
+          if git ls-remote --exit-code --tags origin refs/tags/v0.1.2 >/dev/null; then
             echo "Tag already exists; refusing to overwrite."
             exit 1
           fi
-          gh release create v0.1.1 dist/* --target "$GITHUB_SHA" --title "CoinLM Genesis | v0.1.1" --notes-file RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"
+          gh release create v0.1.2 dist/* --target "$GITHUB_SHA" --title "CoinLM Genesis | v0.1.2" --notes-file RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"
