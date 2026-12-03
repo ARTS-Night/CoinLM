@@ -6,7 +6,7 @@
 
 **Extreme structural efficiency. Native local inference.**
 
-[Project website (GitHub Pages)](https://arts-night.github.io/CoinLM/) · [Website source / publishing setup](docs/PUBLISH.md)
+[Project website (GitHub Pages)](https://arts-night.github.io/CoinLM/) · [Live browser inference (WebGPU / CPU)](https://arts-night.github.io/CoinLM/#demo) · [Website source / publishing setup](docs/PUBLISH.md)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
 

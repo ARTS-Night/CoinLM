@@ -1,0 +1,3 @@
+Browser inference uses release-matched GGUF copies from v0.1.2 (see the release for SHA-256 sums). F16 weights are decoded into float32 on the host. WebGPU executes last-token causal attention, RoPE, RMSNorm, SwiGLU and output projection; sampling/EOS handling runs on the CPU. The single-layer last-token computation is equivalent to the full forward pass for the last position. The CPU reference is also available. WebGPU logits are compared to reference CPU logits for the prompt and both answer branches before generation. This is an experimental CoinLM-specific implementation, not a general-purpose GGUF runner. Browser/GPU hardware verification is pending.
+
+Source and notices: repository root, LICENSE and NOTICE. The four GGUF mirrors are distributed under GPL-3.0-only.
