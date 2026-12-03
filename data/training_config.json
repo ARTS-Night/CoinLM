@@ -1,0 +1,14 @@
+{
+  "model": "CoinLM",
+  "method": "analytical weight construction",
+  "training_performed": false,
+  "training_records": 0,
+  "training_tokens": 0,
+  "epochs": 0,
+  "gradient_updates": 0,
+  "optimizer": null,
+  "learning_rate": null,
+  "loss": null,
+  "batch_size": null,
+  "note": "Intentionally empty training pipeline. This is satire, not a real training run."
+}
