@@ -6,6 +6,8 @@
 
 **Extreme structural efficiency. Native local inference.**
 
+[Project website (GitHub Pages)](https://arts-night.github.io/CoinLM/) · [Website source / publishing setup](docs/PUBLISH.md)
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
 
 ![Parameters](https://img.shields.io/badge/parameters-554-gold)
