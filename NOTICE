@@ -1,0 +1,6 @@
+CoinLM
+Copyright (C) 2026 ARTS-Night and CoinLM contributors
+Original project: https://github.com/ARTS-Night/CoinLM
+SPDX-License-Identifier: GPL-3.0-only
+
+CoinLM's original source, documentation, artwork, and generated model artifacts are offered under GPL-3.0-only to the extent that the project holds applicable rights. Preserve applicable copyright and license notices when redistributing; identify modifications and their dates as required by GPLv3. The source used to construct the GGUF artifacts is available in this repository. Third-party components retain their own licenses. CoinLM is independent of Liquid AI.
