@@ -10,6 +10,7 @@
 ![Footprint](https://img.shields.io/badge/GGUF-8.81_KiB-gold)
 ![Architecture](https://img.shields.io/badge/architecture-Llama-536987)
 ![Precision](https://img.shields.io/badge/precision-F16%20%7C%20F32-536987)
+![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
 [Overview](#overview) · [Performance](#performance) · [Architecture](#architecture) · [Downloads](#downloads) · [Quickstart](#quickstart) · [Model card](#model-card-and-training)
@@ -277,6 +278,16 @@ If you want a small model that can actually do useful work, please give LFM a tr
 - [LFM2 — Official introduction](https://www.liquid.ai/blog/liquid-foundation-models-v2-our-second-series-of-generative-ai-models)
 
 CoinLM is an independent parody project, not affiliated with or endorsed by Liquid AI. The comparison above is made with respect, not as a claim of superiority in model capability.
+
+## License
+
+CoinLM is licensed under the [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`). See [NOTICE](NOTICE) for original project attribution.
+
+You may use, study, modify, fork, redistribute and sell copies under the license terms. When redistributing covered material, retain the applicable copyright and license notices and include the license. Distributed modified versions must identify changes and relevant dates and be licensed under GPLv3; provide corresponding source when distributing covered binaries, in accordance with the license.
+
+Original project: **ARTS-Night/CoinLM** — https://github.com/ARTS-Night/CoinLM
+
+We appreciate a visible link back to the original repository in derivative READMEs. This is a request, not an additional mandatory restriction beyond the GPL. Private modifications do not have to be published. Third-party software retains its own license.
 
 ## Citation
 
