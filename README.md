@@ -25,9 +25,9 @@ We asked a different question:
 
 > What if we removed the intelligence?
 
-Introducing **CoinLM**, an experimental family of hand-designed, ultra-small language models capable of answering virtually any question with one of two carefully selected words.
+Introducing **CoinLM Genesis**, an experimental family of hand-designed, ultra-small language models capable of answering virtually any question with one of two carefully selected words.
 
-**YES. NO.**
+**Introducing the Binary Decision Architecture (BDA).**
 
 No hidden chain of thought. No acquired world knowledge. No expensive pretraining. Just one Transformer block and an extraordinary commitment to binary indecision.
 
@@ -66,6 +66,8 @@ Our research team decided not to evaluate the remaining benchmarks. CoinLM's opi
 ## Training
 
 <img src="assets/training.svg" alt="Training trajectory: zero steps, zero training tokens, loss and learning rate not applicable" width="840">
+
+The [Open Data Initiative](data/) publishes the complete corpus, validation split, training log and hyperparameter configuration. CSV files have headers and zero records.
 
 CoinLM uses a radical alternative to gradient descent: **we simply did not perform gradient descent**.
 
@@ -126,6 +128,23 @@ The tied variants share input/output embeddings, using a negative final RMSNorm 
 **No intelligence was sacrificed in the process.** (There was none to begin with.)
 
 The compact variants still require real llama.cpp / LM Studio runtime validation. File size and parameter count are not throughput measurements.
+
+## Downloads
+
+See [Releases](https://github.com/ARTS-Night/CoinLM/releases) for packaged GGUF models when published, or generate them locally below. The original F32 is the user-tested configuration; Tied F16 is the smallest experimental variant. A release archive includes the source and the entire [training dataset](data/), including its zero rows.
+
+### Applications
+
+| Application | What CoinLM actually provides |
+|---|---|
+| Local inference demonstration | A tiny real GGUF with one Transformer block |
+| Runtime smoke testing | A binary token and intended EOS termination |
+| Model architecture education | Readable, analytically designed weights |
+| Entertainment | Extremely confident artificial indecision |
+
+### Quantization policy
+
+Q4_K_M is intentionally not offered. The existing matrices have row widths of 1–2, whereas standard Q4_0 and Q4_K use blocks of 32 and 256 values. Padding them simply to support a marketing label would undermine the project. F16 is the compact distribution candidate; it is not a claim of faster inference. See [ggml block definitions](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h).
 
 ## Quickstart
 
