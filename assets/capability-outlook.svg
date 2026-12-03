@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="350" viewBox="0 0 840 350" role="img" aria-labelledby="t d">
+<title id="t">CoinLM Long-Term Capability Outlook</title><desc id="d">Satirical theoretical projection: expected binary accuracy stays 50 percent from 2026 to 2050 assuming unchanged random model and no training.</desc>
+<rect width="840" height="350" rx="16" fill="#111925"/>
+<g font-family="system-ui,sans-serif" fill="#eaf0f8">
+<text x="30" y="40" font-size="24" font-weight="700">Long-Term Capability Outlook</text><text x="30" y="62" fill="#a7b5c9" font-size="12">GENESIS / NO-UPDATE SCENARIO / 2026–2050</text>
+<rect x="28" y="82" width="784" height="219" rx="10" fill="#1b2636"/>
+<g stroke="#536077" stroke-opacity=".6" fill="none"><path d="M88 104V263H780M88 104H780M88 144H780M88 184H780M88 224H780"/></g>
+<g font-size="11" fill="#a7b5c9" text-anchor="end"><text x="78" y="108">100%</text><text x="78" y="148">75%</text><text x="78" y="188">50%</text><text x="78" y="228">25%</text><text x="78" y="267">0%</text></g>
+<path d="M88 184H780" stroke="#e2ba5b" stroke-width="3" stroke-dasharray="9 5" fill="none"/><circle cx="88" cy="184" r="5" fill="#e2ba5b"/><circle cx="780" cy="184" r="5" fill="#e2ba5b"/>
+<text x="434" y="169" fill="#e2ba5b" text-anchor="middle" font-size="16" font-weight="700">50.0% — sustained strategic mediocrity</text>
+<g font-size="11" fill="#a7b5c9" text-anchor="middle"><text x="88" y="283">2026</text><text x="203" y="283">2030</text><text x="347" y="283">2035</text><text x="491" y="283">2040</text><text x="635" y="283">2045</text><text x="780" y="283">2050</text></g>
+<text x="30" y="326" font-size="11" fill="#a7b5c9">SATIRICAL THEORETICAL PROJECTION · No future measurements · Assumes unchanged fair binary sampling.</text>
+</g></svg>
