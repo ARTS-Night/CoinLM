@@ -1,1 +1,44 @@
-(()=>{"use strict";if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;const format=(n,d)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});function count(el){const n=Number(el.dataset.count),d=Number(el.dataset.decimals||0),suffix=el.dataset.suffix||"",start=performance.now();function frame(now){const p=Math.min((now-start)/850,1);el.textContent=format(n*(1-Math.pow(1-p,3)),d)+suffix;if(p<1)requestAnimationFrame(frame)}requestAnimationFrame(frame)}const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;e.target.classList.add("seen");if(e.target.hasAttribute("data-count"))count(e.target);observer.unobserve(e.target)}},{threshold:.15});document.querySelectorAll("[data-reveal],[data-count]").forEach(el=>observer.observe(el));document.documentElement.classList.add("motion-ready")})();
+(() => {
+  "use strict";
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const button = document.querySelector(".motion-toggle");
+  let paused = preference.matches;
+  const setPaused = value => {
+    paused = value;
+    document.documentElement.classList.toggle("motion-paused", value);
+    if (button) {
+      button.setAttribute("aria-pressed", String(value));
+      button.textContent = value ? "Resume motion" : "Pause motion";
+    }
+  };
+  if (button && !preference.matches) {
+    button.hidden = false;
+    button.addEventListener("click", () => setPaused(!paused));
+  }
+  if (preference.matches || !("IntersectionObserver" in window)) return;
+  const count = el => {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target)) return;
+    const decimals = Number(el.dataset.decimals || 0);
+    const suffix = el.dataset.suffix || "";
+    const finalText = el.textContent;
+    const start = performance.now();
+    const frame = now => {
+      if (paused || preference.matches) { el.textContent = finalText; return; }
+      const progress = Math.min((now-start)/650,1);
+      el.textContent = (target*(1-(1-progress)**3)).toLocaleString("en-US", {minimumFractionDigits:decimals,maximumFractionDigits:decimals}) + suffix;
+      if (progress < 1) requestAnimationFrame(frame); else el.textContent = finalText;
+    };
+    requestAnimationFrame(frame);
+  };
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (paused || preference.matches) continue;
+      if (entry.target.hasAttribute("data-count")) count(entry.target);
+      else entry.target.classList.add("animate");
+    }
+  }, { threshold:0.08 });
+  document.querySelectorAll("[data-count],[data-reveal]").forEach(el=>observer.observe(el));
+})();
