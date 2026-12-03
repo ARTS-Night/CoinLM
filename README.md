@@ -4,7 +4,9 @@
 
 # CoinLM
 
-**The power of a coin toss, with the overhead of a Transformer.**
+**Intelligence. Reimagined. Removed.**
+
+*An experimental GGUF model and a parody research release.*
 
 ![Parameters](https://img.shields.io/badge/parameters-554-gold)
 ![Architecture](https://img.shields.io/badge/architecture-Llama-536987)
@@ -88,6 +90,50 @@ CoinLM uses a radical alternative to gradient descent: **we simply did not perfo
 | GPU cluster | Not required for weight construction |
 
 There was no training curve to converge, no loss to minimize, and no dataset to memorize. The researchers successfully avoided the entire training pipeline.
+
+## Scaling Laws & Capability Outlook
+
+<img src="assets/capability-outlook.svg" alt="Theoretical no-update projection: 50 percent expected binary accuracy through 2050" width="840">
+
+Our long-term research strategy prioritizes **predictable capability stagnation**. Under the unchanged fair binary sampling assumption, we project an ambitious 0 percentage-point improvement through 2050.
+
+<img src="assets/scaling-law.svg" alt="Hypothetical repeated copies of the unchanged model do not improve expected binary accuracy" width="840">
+
+Let \(N\) denote the number of redundant, identical copies of the unchanged random predictor, with a single randomly selected copy answering. Our analytical scaling law is:
+
+```math
+A(N) = 0.5, \qquad \frac{dA}{dN}=0
+```
+
+No empirical scaling study was performed. Larger variants are hypothetical; the plots are satirical analytical illustrations, not measurements or predictions of real training.
+
+### Strategic roadmap
+
+| Milestone | Target | Status |
+|---|---|---|
+| Genesis | 554 parameters, one block | Reference-tested |
+| Genesis runtime validation | Reproduce on unmodified runtimes | Pending |
+| Genesis Ultra (concept) | Same model, more impressive name | Fictional |
+| Multi-Coin Intelligence (concept) | More coins, identical expected accuracy | Fictional |
+| 2050 capability outlook | Maintain 50% expected binary accuracy without updates | Theoretical scenario |
+
+### Advanced research metrics
+
+| Metric | Value |
+|---|---|
+| Training data retention | No dataset to retain |
+| Knowledge cutoff | Not applicable |
+| Catastrophic forgetting | No acquired knowledge to forget |
+| Reasoning budget | No deliberate reasoning mechanism |
+| Alignment objective | Select one of two tokens |
+| Performance improvement under zero updates | 0 percentage points, by assumption |
+| Return on intelligence | Undefined |
+
+### Model governance
+
+Every parameter has been personally introduced to mathematics. No parameter was asked for its consent. The ethics committee (also fictional) has recommended against deploying CoinLM as an ethics committee.
+
+**This is a real tiny GGUF model wrapped in a parody research presentation.** All hypothetical models, roadmap jokes and analytical projections are labeled; no claim of benchmark leadership, real training or future capability is made.
 
 ## Architecture
 
