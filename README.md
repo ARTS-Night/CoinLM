@@ -1,35 +1,230 @@
+<div align="center">
+
+<img src="assets/coinlm-banner.svg" alt="CoinLM — A new era of artificial indecision" width="840">
+
 # CoinLM
 
 **The power of a coin toss, with the overhead of a Transformer.**
 
-An original, hand-designed, one-layer Llama GGUF that samples YES or NO, then EOS. No training data. Do not use for decisions or factual answers.
+![Parameters](https://img.shields.io/badge/parameters-554-gold)
+![Architecture](https://img.shields.io/badge/architecture-Llama-536987)
+![Format](https://img.shields.io/badge/format-GGUF-536987)
+![Training tokens](https://img.shields.io/badge/training_tokens-0-gold)
+![Intelligence](https://img.shields.io/badge/intelligence-not_included-555)
+![Status](https://img.shields.io/badge/status-experimental-orange)
 
-| Variant | Parameters | Bytes | Status |
+**[Architecture](#architecture) · [Performance](#performance) · [Training](#training) · [Quickstart](#quickstart) · [Safety](#safety-and-limitations)**
+
+</div>
+
+## Introducing CoinLM
+
+For years, the AI industry has pursued larger models, more data, longer reasoning chains, and increasingly expensive infrastructure.
+
+We asked a different question:
+
+> What if we removed the intelligence?
+
+Introducing **CoinLM**, an experimental family of hand-designed, ultra-small language models capable of answering virtually any question with one of two carefully selected words.
+
+**YES. NO.**
+
+No hidden chain of thought. No acquired world knowledge. No expensive pretraining. Just one Transformer block and an extraordinary commitment to binary indecision.
+
+CoinLM does not understand your prompt. This is not a bug. This is the product.
+
+## Performance
+
+<img src="assets/performance.svg" alt="YES 50.1%, NO 49.9%; reported GGUF sizes and compression" width="840">
+
+| Metric | CoinLM-Tied (reference) |
+| :--- | ---: |
+| YES generation | 5,010 / 10,000 |
+| NO generation | 4,990 / 10,000 |
+| EOS after answer | 10,000 / 10,000 |
+| Unexpected output | 0 / 10,000 |
+| Expected accuracy on fixed binary questions | 50% (theoretical) |
+| Unsolicited essays | 0 observed |
+| Knowledge acquired during training | None |
+
+The tied variants were previously evaluated using 50 input token sequences and 10,000 reference samples per variant, with the same sampling seed. These are NumPy reference results, not independent LM Studio runs or measured real-world question-answering accuracy. Reproduce with `verify.py`.
+
+### Human preference evaluation
+
+| Benchmark | Result |
+|---|---|
+| MMLU | Not attempted |
+| GPQA | Not attempted |
+| HumanEval | Not attempted |
+| Coin toss | Spiritually competitive |
+| Ability to write unnecessary paragraphs | Deliberately absent |
+
+Our research team decided not to evaluate the remaining benchmarks. CoinLM's opinion on that decision was randomly YES or NO.
+
+*Claims about intelligence, research-team theatrics, and spiritual competitiveness are satire, not scientific metrics.*
+
+## Training
+
+<img src="assets/training.svg" alt="Training trajectory: zero steps, zero training tokens, loss and learning rate not applicable" width="840">
+
+CoinLM uses a radical alternative to gradient descent: **we simply did not perform gradient descent**.
+
+| Hyperparameter | Value |
+|---|---|
+| Training dataset | None |
+| Dataset size | 0 bytes |
+| Training tokens | 0 |
+| Epochs | 0 |
+| Gradient updates | 0 |
+| Optimizer | None |
+| Learning rate | N/A |
+| LR scheduler | N/A |
+| Training loss | N/A |
+| Batch size | N/A |
+| Training compute | No training performed |
+| Weight initialization | Analytically designed |
+| GPU cluster | Not required for weight construction |
+
+There was no training curve to converge, no loss to minimize, and no dataset to memorize. The researchers successfully avoided the entire training pipeline.
+
+## Architecture
+
+CoinLM is not merely a Python coin-flip function. It is an actual GGUF-format, Llama-compatible architecture design with tensors for attention, RoPE, RMSNorm and a SwiGLU FFN. The original model was reported to produce YES/NO in LM Studio.
+
+| Configuration | Value |
+|---|---:|
+| Transformer blocks | 1 |
+| Hidden size | 2 |
+| Attention heads | 1 |
+| KV heads | 1 |
+| FFN intermediate width | 1 |
+| Vocabulary | 263 |
+| RoPE dimension | 2 |
+| Output words | 2 |
+
+```mermaid
+flowchart LR
+    A["Your deepest question"] --> B["Tokenizer"]
+    B --> C["1 Transformer block"]
+    C --> D["YES / NO sampling"]
+    D --> E["EOS"]
+    E --> F["Silence. Finally."]
+```
+
+At generation start, the weights favor two equally scored answer tokens. After either answer, the weights favor EOS. Sampling determines the answer; there is no semantic reasoning. Finite logits and arbitrary sampling settings do not provide an absolute output guarantee.
+
+### Model family
+
+| Model | Parameters | GGUF size | Validation |
 |---|---:|---:|---|
-| Original F32 | 1080 | 12224 | User reports successful LM Studio YES/NO generation |
-| Tied F32 | 554 | 10080 | NumPy reference tested |
-| Tied F16 | 554 | 9024 | NumPy reference tested |
+| Original F32 | 1,080 | 12,224 B | User-reported LM Studio YES/NO |
+| Tied F32 | 554 | 10,080 B | NumPy reference |
+| **Tied F16** | **554** | **9,024 B** | NumPy reference |
 
-All variants retain one Transformer block, hidden size 2, FFN width 1, one attention head, 263 vocabulary entries including byte fallback. Tied variants use shared input/output embeddings and a negative final RMSNorm scale. F16 applies to matrices, not norm vectors.
+The tied variants share input/output embeddings, using a negative final RMSNorm scale. F16 applies to matrices, not norm vectors. Relative to the original, the smallest reported variant reduces parameter count by 48.7% and file size by 26.2%.
 
-## Generate and test
+**No intelligence was sacrificed in the process.** (There was none to begin with.)
 
-```sh
+The compact variants still require real llama.cpp / LM Studio runtime validation. File size and parameter count are not throughput measurements.
+
+## Quickstart
+
+### Generate your own frontier model
+
+```bash
+git clone https://github.com/ARTS-Night/CoinLM.git
+cd CoinLM
 python generate.py
 python -m pip install -r requirements.txt
 python optimize.py CoinLM-Tied-F32.gguf
 python optimize.py CoinLM-Tied-F16.gguf --half
+```
+
+Congratulations. You have completed the entire model construction process without training.
+
+### Verify
+
+```bash
 python verify.py Neuron-1-F32.gguf
 python verify.py CoinLM-Tied-F32.gguf
 python verify.py CoinLM-Tied-F16.gguf
 ```
 
-Each tied variant passed 50 token sequences and 10000 reference samples (5010 YES, 4990 NO, all followed by EOS). New variants have not yet been tested in LM Studio or llama.cpp. Reference sampling is not a runtime benchmark.
+### LM Studio
 
-For LM Studio, put the GGUF under models/ARTS-Night/CoinLM/. Use the embedded chat template, temperature 1, top-k 0 or 2, top-p 1, min-p 0, repeat penalty 1. Raw prompts should end with the special token <answer>. Do not suppress EOS. Finite logits are not a universal guarantee; greedy decoding is not random.
+Place the generated GGUF in the following directory structure (use your configured models directory):
 
-## Runtime optimization
+```text
+models/
+  ARTS-Night/
+    CoinLM/
+      Neuron-1-F32.gguf
+```
 
-Try CPU-only, one inference thread, short context (128–512 depending on input), and compare against default settings. Since matrix sizes are tiny, scheduling, tokenization, context processing and launch overhead may dominate. Weight sharing reduces storage but not output projection arithmetic. F16 is not guaranteed to be faster on CPU. Vocabulary reduction risks breaking byte fallback. Measure before claiming speed gains.
+Load the model using the embedded chat template. Suggested settings: temperature 1.0, top-k 0 or 2, top-p 1.0, min-p 0, repeat penalty 1.0. Do not suppress EOS. For raw prompts, end with the special token `<answer>`.
 
-The project is experimental. No claim of being the world's smallest model is made.
+### llama.cpp
+
+```bash
+llama-server -m Neuron-1-F32.gguf -ngl 0 -c 512 --port 8080
+```
+
+In another terminal:
+
+```bash
+python test_llama_server.py --runs 100
+```
+
+The test checks answer validity, EOS, and HTTP latency. The generation limit is a test safety cap, not the intended termination mechanism. Independent runtime testing remains pending.
+
+### Example conversations (illustrative, not recorded outputs)
+
+```text
+User: Are you the most powerful AI in the world?
+CoinLM: YES
+
+User: Do you have any evidence?
+CoinLM: NO
+
+User: Can you explain quantum mechanics?
+CoinLM: YES
+
+User: Will you?
+CoinLM: NO
+```
+
+## Efficiency
+
+Try CPU-only, a single inference thread, and a short context (128–512, depending on input). Tokenization, scheduling, and runtime overhead may dominate computation. Weight sharing saves storage but does not eliminate output projection arithmetic; FP16 is not necessarily faster on CPU. Smaller vocabularies may break byte fallback.
+
+No tokens-per-second or energy-efficiency claim is made before measurement.
+
+## Safety and limitations
+
+CoinLM has no factual knowledge, cannot understand instructions, and is unsuitable for consequential decisions of any kind. It can answer confidently and incorrectly. It has not passed safety evaluations, and prompt-injection resistance is not established. Do not use it for medical, legal, financial, security, or other practical judgments.
+
+If you genuinely need an answer, use a competent model or a qualified person. If you genuinely need a coin toss, use a coin.
+
+## Citation
+
+If you use CoinLM in your research, we have several questions. CoinLM has answers to none of them.
+
+```bibtex
+@misc{coinlm2026,
+  title = {CoinLM: A New Era of Artificial Indecision},
+  author = {{CoinLM contributors}},
+  year = {2026},
+  howpublished = {https://github.com/ARTS-Night/CoinLM},
+  note = {Experimental parody language model; not a peer-reviewed paper}
+}
+```
+
+---
+
+<div align="center">
+
+**One layer. Two answers. Zero understanding.**
+
+*In coin we trust.*
+
+</div>
