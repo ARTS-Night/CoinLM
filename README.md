@@ -273,6 +273,201 @@ There was no training curve to converge, no loss to minimize, and no dataset to 
 
 The answer tokens are `YES` and `NO`, sampled approximately equally, followed by EOS. The model does not understand input. Previously reported reference counts: 5,010 YES and 4,990 NO per tied variant. There is no learned knowledge or actual training.
 
+## Mathematical appendix
+
+<details>
+<summary><b>Appendix A — Analytical construction, forward propagation, and output distribution</b></summary>
+
+### A.1 — Token embeddings and parameter sharing
+
+CoinLM is a one-block, decoder-only Llama architecture with vocabulary size $V=263$, hidden dimension $d=2$, one attention head, and intermediate dimension $m=1$. All vectors below are column vectors. The equations describe the actual weights produced by [generate.py](generate.py) and [optimize.py](optimize.py), and the forward pass implemented by [verify.py](verify.py).
+
+For the tied family (including Compact F16), let $Y=3$, $N=4$, $S=2$ (EOS), and $B=5$ (the answer marker). The embedding matrix $E\in\mathbb{R}^{263\times 2}$ has rows
+
+$
+e_j=\begin{cases}
+(-2,0)^\top & j\in\{Y,N\},\\
+(2,0)^\top & j=S,\\
+(1,0)^\top & \text{otherwise}.
+\end{cases}
+$
+
+The hidden state at position $i$ starts at $x_i=e_{t_i}$. The same matrix $E$ is used for both input lookup and output projection. There is no separately stored output matrix in the tied variants.
+
+### A.2 — RMS normalization and rotary self-attention
+
+Define RMS normalization with elementwise scale $w$ and $\epsilon=10^{-5}$:
+
+$
+\operatorname{RMSNorm}_w(x)=
+\frac{w\odot x}{\sqrt{(x_1^2+x_2^2)/2+\epsilon}}.
+$
+
+The attention normalization scale is $(1,1)^\top$. With $a_i=\operatorname{RMSNorm}_{(1,1)}(x_i)$,
+
+$
+q_i=W_Qa_i,\quad k_i=W_Ka_i,\quad v_i=W_Va_i,
+\qquad W_Q=W_K=W_V=W_O=0.1I_2.
+$
+
+For the single two-dimensional rotary pair, the angular frequency is one radian per token position. RoPE applies
+
+$
+R_i=\begin{pmatrix}\cos i&-\sin i\\\sin i&\cos i\end{pmatrix}.
+$
+
+Causal scaled dot-product attention and its residual connection are
+
+$
+\alpha_{ij}=
+\frac{\exp((R_iq_i)^\top(R_jk_j)/\sqrt{2})}
+{\sum_{\ell\le i}\exp((R_iq_i)^\top(R_\ell k_\ell)/\sqrt{2})},
+\qquad j\le i,
+$
+
+$
+u_i=x_i+W_O\sum_{j\le i}\alpha_{ij}v_j.
+$
+
+Positions $j>i$ receive zero attention probability. Thus CoinLM executes genuine causal attention; its context-dependent scores do not constitute semantic understanding.
+
+### A.3 — The single-unit SwiGLU feed-forward network
+
+Let $b_i=\operatorname{RMSNorm}_{(1,1)}(u_i)$. The gate and up projections each have one output:
+
+$
+W_g=W_u=\begin{pmatrix}0.1&0\end{pmatrix},
+\qquad W_d=\begin{pmatrix}0.05\\0\end{pmatrix}.
+$
+
+$
+\operatorname{SiLU}(s)=\frac{s}{1+e^{-s}},\qquad
+h_i=u_i+W_d\bigl(\operatorname{SiLU}(W_gb_i)\cdot W_ub_i\bigr).
+$
+
+The intermediate activation has exactly one scalar. Matrix values shown here are their intended decimal values; their stored F32 or F16 representations may differ slightly.
+
+### A.4 — Sign-preserving residual dynamics
+
+Every input embedding has zero second coordinate. Since the value and output projections are diagonal and the feed-forward down projection has zero second coordinate, this invariant holds throughout the block:
+
+$
+x_i=(s_i,0)^\top\ \Longrightarrow\ h_i=(r_i,0)^\top.
+$
+
+RoPE rotates queries and keys, not values, so it does not invalidate the invariant. In ideal arithmetic, RMS normalization bounds the absolute first coordinate by $\sqrt{2}$. Attention weights are nonnegative and sum to one. Therefore,
+
+$
+|u_{i,1}-s_i|\le 0.01\sqrt{2},
+\qquad |h_{i,1}-u_{i,1}|\le 0.05(0.1\sqrt{2})^2=0.001.
+$
+
+Consequently,
+
+$
+|r_i-s_i|\le 0.01\sqrt{2}+0.001<0.016.
+$
+
+All initial first coordinates have magnitude at least one. The residual perturbation cannot reverse their sign in this idealized calculation. Small floating-point changes from stored precision leave a large margin. This is a hand-designed state transition, not a learned linguistic representation.
+
+### A.5 — Tied output projection and termination
+
+The final RMS scale is $(-80,1)^\top$. For a final hidden state $h=(r,0)^\top$,
+
+$
+z=\operatorname{RMSNorm}_{(-80,1)}(h)
+=\left(\frac{-80r}{\sqrt{r^2/2+\epsilon}},\,0\right)^\top,
+\qquad \ell=Ez.
+$
+
+Write $c=80|r|/\sqrt{r^2/2+\epsilon}\approx80\sqrt{2}$.
+
+| Last input state | Answer logits $\ell_Y=\ell_N$ | EOS logit $\ell_S$ | Other logits |
+|---|---:|---:|---:|
+| Answer marker, $r>0$ | $2c$ | $-2c$ | $-c$ |
+| Generated answer, $r<0$ | $-2c$ | $2c$ | $c$ |
+
+The original untied F32 variant instead uses positive unit final RMS scale, input first coordinates $+1$ or $-1$, and an independent output matrix with rows $(80,0)$ for the answers, $(-80,0)$ for EOS, and $(0,0)$ otherwise. Its sign-preserving dynamics produce the same intended two-stage behavior.
+
+### A.6 — Sampling and the expected output distribution
+
+With temperature $T>0$ and unfiltered softmax,
+
+$
+P(j\mid t_{\le i})=\frac{\exp(\ell_j/T)}
+{\sum_{k=0}^{262}\exp(\ell_k/T)}.
+$
+
+For the tied model at the answer marker,
+
+$
+P(Y)=P(N)=\frac{1}{2+260e^{-3c/T}+e^{-4c/T}}.
+$
+
+After either answer, the probability of the end token is
+
+$
+P(S\mid Y\text{ or }N)=\frac{1}{1+260e^{-c/T}+2e^{-4c/T}}.
+$
+
+At $T=1$, these probabilities are extremely close to $1/2$ and $1$, respectively, but finite logits do not provide a mathematical guarantee of zero unwanted outputs. Greedy decoding, repetition penalties, temperature changes, sampling filters and runtime behavior may change the observed distribution. In particular, greedy tie-breaking need not produce an even split.
+
+Conditional on selecting one of the two equally scored answer tokens, the entropy is exactly one bit:
+
+$
+H(Y,N\mid\text{answer})=-2\left(\frac12\log_2\frac12\right)=1\ \mathrm{bit}.
+$
+
+For any fixed binary question with a designated correct answer, this conditional predictor has expected accuracy $1/2$. This is a theoretical property, not a measured general-purpose benchmark.
+
+### A.7 — Parameter accounting
+
+For the tied architecture, the stored scalar count is
+
+$
+P_{\mathrm{tied}}=
+\underbrace{Vd}_{526}+
+\underbrace{4d^2}_{16}+
+\underbrace{3dm}_{6}+
+\underbrace{3d}_{6}=554.
+$
+
+The three normalization vectors account for $3d$ scalars. The untied original stores an extra output matrix:
+
+$
+P_{\mathrm{original}}=P_{\mathrm{tied}}+Vd=1080.
+$
+
+The tied family contains $263+8+3=274$ exact zero scalars: one per embedding row, two per diagonal attention projection, and one per feed-forward projection.
+
+$
+\text{Exact zero fraction}=\frac{274}{554}\approx49.46\%.
+$
+
+In mixed F16 storage, the 548 matrix scalars occupy 1,096 bytes and the six F32 normalization scalars occupy 24 bytes, for 1,120 bytes of raw tensor values. GGUF headers, tokenizer tables, tensor descriptors and alignment padding account for the rest of the serialized file. Exact zeros do not imply automatic sparse execution or a speedup.
+
+### A.8 — Training dynamics and long-term stability
+
+No optimizer step is executed. The weights are constructed directly, so under the hypothetical policy of making no subsequent updates,
+
+$
+\theta(t)=\theta(0),\qquad
+\frac{d\theta}{dt}=0,\qquad
+\mathcal{L}_{\mathrm{training}}=\text{undefined}.
+$
+
+The conditional expected accuracy of the unchanged fair binary predictor remains
+
+$
+A(t)=\frac12,\qquad \frac{dA}{dt}=0.
+$
+
+We therefore report perfect stability of our theoretical stagnation. This is an analytical no-update scenario, not an empirical training curve.
+
+For reproducibility, see [the model generator](generate.py), [the compact/tied generator](optimize.py), and [the independent NumPy verifier](verify.py). The mathematics describes the implemented architecture; native runtime compatibility must be checked independently.
+
+</details>
+
 ## Safety and limitations
 
 CoinLM has no factual knowledge, cannot understand instructions, and is unsuitable for consequential decisions of any kind. It can answer confidently and incorrectly. It has not passed safety evaluations, and prompt-injection resistance is not established. Do not use it for medical, legal, financial, security, or other practical judgments.
