@@ -25,8 +25,9 @@ jobs:
           python optimize.py dist/CoinLM-Genesis-Tied-F32.gguf
           python optimize.py dist/CoinLM-Genesis-Tied-F16.gguf --half
           for model in dist/*.gguf; do python verify.py "$model"; done
-          zip -9 -j dist/CoinLM-Genesis-Models.zip dist/*.gguf
-          zip -9 -r dist/CoinLM-Genesis-Full.zip README.md RELEASE_NOTES.md generate.py optimize.py verify.py test_llama_server.py requirements.txt data assets dist/*.gguf
+          cp LICENSE NOTICE dist/
+          zip -9 -j dist/CoinLM-Genesis-Models.zip dist/*.gguf LICENSE NOTICE
+          zip -9 -r dist/CoinLM-Genesis-Full.zip README.md RELEASE_NOTES.md LICENSE NOTICE generate.py optimize.py verify.py test_llama_server.py requirements.txt data assets dist/*.gguf
           (cd dist && sha256sum *.gguf *.zip > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
