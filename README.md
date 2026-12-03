@@ -6,6 +6,8 @@
 
 **Extreme structural efficiency. Native local inference.**
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
+
 ![Parameters](https://img.shields.io/badge/parameters-554-gold)
 ![Footprint](https://img.shields.io/badge/GGUF-8.81_KiB-gold)
 ![Architecture](https://img.shields.io/badge/architecture-Llama-536987)
@@ -131,6 +133,12 @@ See [Releases](https://github.com/ARTS-Night/CoinLM/releases) for packaged GGUF 
 Q4_K_M is intentionally not offered. The existing matrices have row widths of 1–2, whereas standard Q4_0 and Q4_K use blocks of 32 and 256 values. Padding them simply to support a marketing label would undermine the project. F16 is the compact distribution candidate; it is not a claim of faster inference. See [ggml block definitions](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h).
 
 ## Quickstart
+
+### Try in Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
+
+Use a standard CPU runtime and select **Runtime → Run all**. The notebook clones the public repository, installs its dependencies, generates the GGUF variants, reports actual local file sizes and parameter counts, runs the NumPy reference tests, and installs `llama-cpp-python` for native CPU inference. You can change the question and model variant, plot a response distribution, and download the generated GGUF. The native dependency can require a source build if a wheel is unavailable. Colab end-to-end execution has not yet been independently verified; a failure is reported rather than replaced by simulated inference.
 
 ### Generate your own frontier model
 
