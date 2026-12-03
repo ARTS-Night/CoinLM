@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/coinlm-banner.svg" alt="CoinLM Genesis — Compact by design" width="900">
+<img src="assets/coinlm-banner.svg" alt="CoinLM — Compact by design" width="900">
 
-# CoinLM Genesis
+# CoinLM
 
 **Extreme structural efficiency. Native local inference.**
 
@@ -20,7 +20,7 @@
 
 ## Overview
 
-CoinLM Genesis explores the lower boundary of deployable Transformer architectures. Rather than expanding the model, Genesis consolidates its computational structure into a single block, a two-dimensional hidden state, and a one-dimensional feed-forward layer.
+CoinLM explores the lower boundary of deployable Transformer architectures. Rather than expanding the model, Genesis consolidates its computational structure into a single block, a two-dimensional hidden state, and a one-dimensional feed-forward layer.
 
 The compact configuration uses shared embeddings and mixed storage precision, preserving the architecture while reducing the number of stored parameters.
 
@@ -44,6 +44,19 @@ The compact configuration uses shared embeddings and mixed storage precision, pr
 Genesis eliminates the independently stored output projection matrix through parameter tying. Of its 554 stored scalar parameters, 274 are analytically zero (49.46%, derived from the tied generator). These are exact zeros, not a quantization claim or a sparse-kernel acceleration claim.
 
 The model uses real GGUF tensors. Compression is achieved by architectural reduction, parameter sharing and F16 matrix storage rather than padding for a more impressive quantization label.
+
+### Model scale landscape
+
+<img src="assets/model-comparison.svg" alt="Logarithmic comparison of nominal parameter counts and published GGUF file sizes for CoinLM and Liquid AI LFM2 models" width="900">
+
+| Model | Nominal parameters | GGUF precision | File size |
+|---|---:|---|---:|
+| **CoinLM Tied** | **554** | F16 (mixed) | **9,024 B** |
+| [LFM2-350M](https://huggingface.co/LiquidAI/LFM2-350M-GGUF/blob/main/LFM2-350M-Q4_K_M.gguf) | 350M | Q4_K_M | 229 MB |
+| [LFM2-700M](https://huggingface.co/LiquidAI/LFM2-700M-GGUF/blob/main/LFM2-700M-Q4_K_M.gguf) | 700M | Q4_K_M | 469 MB |
+| [LFM2-1.2B](https://huggingface.co/LiquidAI/LFM2-1.2B-GGUF/blob/main/LFM2-1.2B-Q4_K_M.gguf) | 1.2B | Q4_K_M | 731 MB |
+
+The LFM figures are the nominal model sizes and rounded decimal file sizes published in Liquid AI's official Hugging Face repositories. CoinLM's reported file size is approximately 25,400 times smaller than the LFM2-350M Q4_K_M file. This is a deliberately humorous structural comparison across very different architectures, precisions and capabilities, not a benchmark of quality, latency or efficiency per useful task. LFM is a genuine capable language model; CoinLM is not a substitute.
 
 ### Reference validation
 
@@ -251,6 +264,19 @@ The answer tokens are `YES` and `NO`, sampled approximately equally, followed by
 CoinLM has no factual knowledge, cannot understand instructions, and is unsuitable for consequential decisions of any kind. It can answer confidently and incorrectly. It has not passed safety evaluations, and prompt-injection resistance is not established. Do not use it for medical, legal, financial, security, or other practical judgments.
 
 If you genuinely need an answer, use a competent model or a qualified person. If you genuinely need a coin toss, use a coin.
+
+## A genuine thank you to Liquid AI
+
+All jokes aside, I really love Liquid Foundation Models (LFM). Liquid AI's work on compact, capable models and efficient on-device inference is genuinely impressive, and I hope more people try their models.
+
+If you want a small model that can actually do useful work, please give LFM a try!
+
+- [Liquid AI — Official website](https://www.liquid.ai/)
+- [Liquid Foundation Models — Model catalog](https://www.liquid.ai/models)
+- [Liquid AI on Hugging Face](https://huggingface.co/LiquidAI)
+- [LFM2 — Official introduction](https://www.liquid.ai/blog/liquid-foundation-models-v2-our-second-series-of-generative-ai-models)
+
+CoinLM is an independent parody project, not affiliated with or endorsed by Liquid AI. The comparison above is made with respect, not as a claim of superiority in model capability.
 
 ## Citation
 
