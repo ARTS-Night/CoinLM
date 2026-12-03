@@ -1,0 +1,44 @@
+name: Package Genesis prerelease
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+permissions:
+  contents: write
+concurrency:
+  group: coinlm-genesis-release
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construct models and verify
+        run: |
+          python -m pip install -r requirements.txt
+          mkdir -p dist
+          python generate.py dist/CoinLM-Genesis-Original-F32.gguf
+          python optimize.py dist/CoinLM-Genesis-Tied-F32.gguf
+          python optimize.py dist/CoinLM-Genesis-Tied-F16.gguf --half
+          for model in dist/*.gguf; do python verify.py "$model"; done
+          zip -9 -j dist/CoinLM-Genesis-Models.zip dist/*.gguf
+          zip -9 -r dist/CoinLM-Genesis-Full.zip README.md RELEASE_NOTES.md generate.py optimize.py verify.py test_llama_server.py requirements.txt data assets dist/*.gguf
+          (cd dist && sha256sum *.gguf *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoinLM-Genesis
+          path: dist/
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting existing assets."
+            exit 1
+          fi
+          gh release create v0.1.0 dist/* --target "$GITHUB_SHA" --title "CoinLM Genesis | v0.1.0" --notes-file RELEASE_NOTES.md --prerelease --repo "$GITHUB_REPOSITORY"
