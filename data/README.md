@@ -1,6 +1,6 @@
 # CoinLM Open Data Initiative
 
-The complete training corpus is provided here for unprecedented reproducibility.
+The complete privacy-first training corpus is provided here for unprecedented reproducibility. It contains zero personal records, zero non-personal records, and zero records in total. No training data was collected or used.
 
 | Split | Records |
 |---|---:|

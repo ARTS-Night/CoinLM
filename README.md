@@ -247,6 +247,12 @@ Every parameter has been personally introduced to mathematics. No parameter was 
 
 ## Model card and training
 
+### Privacy-first training data
+
+CoinLM takes a strict data-minimization approach to model construction: no personal information, no collected training records, and no training data whatsoever. Our fully transparent training corpus contains exactly zero records. All weights are analytically designed without training.
+
+*The most privacy-conscious training dataset is the one we never collect.*
+
 <img src="assets/training.svg" alt="Training trajectory: zero steps, zero training tokens, loss and learning rate not applicable" width="840">
 
 The [Open Data Initiative](data/) publishes the complete corpus, validation split, training log and hyperparameter configuration. CSV files have headers and zero records.
@@ -255,7 +261,7 @@ CoinLM uses a radical alternative to gradient descent: **we simply did not perfo
 
 | Hyperparameter | Value |
 |---|---|
-| Training dataset | None |
+| Training dataset | Privacy-first (0 records; no data used) |
 | Dataset size | 0 bytes |
 | Training tokens | 0 |
 | Epochs | 0 |
