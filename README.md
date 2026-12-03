@@ -141,7 +141,7 @@ Q4_K_M is intentionally not offered. The existing matrices have row widths of 1�
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
 
-Use a standard CPU runtime and select **Runtime → Run all**. The notebook clones the public repository, installs its dependencies, generates the GGUF variants, reports actual local file sizes and parameter counts, runs the NumPy reference tests, and installs `llama-cpp-python` for native CPU inference. You can change the question and model variant, plot a response distribution, and download the generated GGUF. The native dependency can require a source build if a wheel is unavailable. Colab end-to-end execution has not yet been independently verified; a failure is reported rather than replaced by simulated inference.
+Use a standard CPU runtime and select **Runtime → Run all**. Choose one of the four exact GGUF filenames from the [v0.1.1 release](https://github.com/ARTS-Night/CoinLM/releases/tag/v0.1.1), including Compact F16 (8,928 bytes). The notebook retrieves the selected official release asset, verifies its GGUF signature, byte count and SHA-256, and runs reference validation against the matching tagged source. It installs `llama-cpp-python` for native CPU inference and plots the observed response distribution. Native execution is isolated in a subprocess because some unmodified llama.cpp runtimes reject this unusually narrow architecture. Colab end-to-end execution is not yet independently verified. Model reconstruction and a separate download/export cell are not required.
 
 ### Generate your own frontier model
 
