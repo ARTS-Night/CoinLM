@@ -6,7 +6,9 @@
 
 **Extreme structural efficiency. Native local inference.**
 
-[Project website (GitHub Pages)](https://arts-night.github.io/CoinLM/) · [Live browser inference (WebGPU / CPU)](https://arts-night.github.io/CoinLM/#demo) · [Website source / publishing setup](docs/PUBLISH.md)
+[Project website (GitHub Pages)](https://arts-night.github.io/CoinLM/) · [Live browser inference (WebGPU / CPU)](https://arts-night.github.io/CoinLM/#demo) · [Hugging Face model repository](https://huggingface.co/artspg/CoinLM-Genesis-GGUF) · [Website source / publishing setup](docs/PUBLISH.md)
+
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97-Hugging%20Face-FFD21E)](https://huggingface.co/artspg/CoinLM-Genesis-GGUF)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ARTS-Night/CoinLM/blob/main/notebooks/CoinLM_Demo.ipynb)
 
@@ -122,7 +124,7 @@ On Windows CPU with unmodified llama.cpp b12948, all four models loaded and pass
 
 ## Downloads
 
-See [Releases](https://github.com/ARTS-Night/CoinLM/releases) for packaged GGUF models when published, or generate them locally below. The original F32 is the user-tested configuration; Compact F16 is the smallest experimental variant, subject to the runtime limitation above. A release archive includes the source and the entire [training dataset](data/), including its zero rows.
+CoinLM is also available on [Hugging Face — artspg/CoinLM-Genesis-GGUF](https://huggingface.co/artspg/CoinLM-Genesis-GGUF). Browse the model card and files there, or download packaged GGUF models from [GitHub Releases](https://github.com/ARTS-Night/CoinLM/releases). You can also generate them locally below. The original F32 is the user-tested configuration; Compact F16 is the smallest experimental variant, subject to the runtime limitation above. A release archive includes the source and the entire [training dataset](data/), including its zero rows.
 
 ### Applications
 
